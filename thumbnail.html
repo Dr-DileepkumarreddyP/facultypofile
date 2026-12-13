@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>YouTube Thumbnail Generator — @potipatidileep</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px;
+      margin: 0;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      align-items: center;
+      justify-content: center;
+    }
+    input {
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #fff;
+      font-size: 14px;
+      width: 220px;
+    }
+    button {
+      padding: 10px 20px;
+      border-radius: 6px;
+      border: none;
+      background: #f59e0b;
+      color: #000;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button:hover { background: #fbbf24; }
+    canvas {
+      max-width: 100%;
+      height: auto;
+      border: 2px solid #334155;
+      border-radius: 8px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    }
+  </style>
+</head>
+<body>
+  <div class="controls">
+    <input id="line1" type="text" value="AI, VLSI &" oninput="drawThumbnail()" placeholder="Line 1">
+    <input id="line2" type="text" value="QUANTUM COMPUTING" oninput="drawThumbnail()" placeholder="Line 2">
+    <input id="sub" type="text" value="Learn New Tech, Tools &amp; Concepts Simply" oninput="drawThumbnail()" placeholder="Subtitle">
+    <button onclick="downloadPNG()">Download thumbnail.png</button>
+  </div>
+
+  <canvas id="thumb" width="1280" height="720"></canvas>
+
+  <script>
+    const canvas = document.getElementById("thumb");
+    const ctx = canvas.getContext("2d");
+
+    function drawRoundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawThumbnail() {
+      const l1 = document.getElementById("line1").value;
+      const l2 = document.getElementById("line2").value;
+      const sub = document.getElementById("sub").value;
+
+      // 1. Background Gradient
+      const grad = ctx.createLinearGradient(0, 0, 1280, 720);
+      grad.addColorStop(0, "#0b1120");
+      grad.addColorStop(0.6, "#1e1b4b");
+      grad.addColorStop(1, "#1d4ed8");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1280, 720);
+
+      // 2. Subtle Grid Lines
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.08)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= 1280; x += 64) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 720); ctx.stroke();
+      }
+      for (let y = 0; y <= 720; y += 64) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1280, y); ctx.stroke();
+      }
+
+      // 3. Glowing Accent Circles
+      ctx.fillStyle = "rgba(59, 130, 246, 0.16)";
+      ctx.beginPath(); ctx.arc(1050, 360, 250, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(245, 158, 11, 0.14)";
+      ctx.beginPath(); ctx.arc(1050, 360, 160, 0, Math.PI * 2); ctx.fill();
+
+      // 4. Stylized Microchip Graphic (Right Side)
+      ctx.strokeStyle = "#60a5fa";
+      ctx.lineWidth = 4;
+      drawRoundRect(930, 240, 240, 240, 24);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+      ctx.fill();
+      ctx.stroke();
+
+      // Chip pins
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = 5;
+      for (let i = 0; i < 4; i++) {
+        let offset = 278 + i * 54;
+        ctx.beginPath(); ctx.moveTo(885, offset); ctx.lineTo(930, offset); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(1170, offset); ctx.lineTo(1215, offset); ctx.stroke();
+      }
+
+      // Chip inner text
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 44px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("VLSI", 1050, 345);
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "bold 34px system-ui, sans-serif";
+      ctx.fillText("AI • QC", 1050, 400);
+
+      // 5. Left Accent Bar
+      ctx.fillStyle = "#f59e0b";
+      ctx.fillRect(64, 110, 10, 500);
+
+      // 6. Top Badge
+      ctx.textAlign = "left";
+      ctx.fillStyle = "rgba(29, 78, 216, 0.85)";
+      drawRoundRect(100, 110, 460, 48, 24);
+      ctx.fill();
+      ctx.fillStyle = "#e0f2fe";
+      ctx.font = "bold 22px system-ui, sans-serif";
+      ctx.fillText("@potipatidileep  |  TECH & TEACHING", 125, 142);
+
+      // 7. Main Headline
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 84px system-ui, sans-serif";
+      ctx.fillText(l1, 100, 275);
+
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "900 72px system-ui, sans-serif";
+      ctx.fillText(l2, 100, 370);
+
+      // 8. Subtitle
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "600 32px system-ui, sans-serif";
+      ctx.fillText(sub, 100, 445);
+
+      // 9. Watch Button Pill
+      ctx.fillStyle = "#dc2626";
+      drawRoundRect(100, 515, 340, 74, 37);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 28px system-ui, sans-serif";
+      ctx.fillText("▶  WATCH ON YOUTUBE", 132, 562);
+    }
+
+    function downloadPNG() {
+      const link = document.createElement("a");
+      link.download = "thumbnail.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    drawThumbnail();
+  </script>
+</body>
+</html>
